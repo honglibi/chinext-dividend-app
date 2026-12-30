@@ -26,8 +26,14 @@ input{width:130px;padding:7px;border:1px solid #cfe3d8;border-radius:9px;font-si
 <div class="card"><div class="sub">中证红利 000922</div><div class="num" id="div"></div><div id="divChg"></div></div>
 </div>
 <div class="card"><div class="sub">策略状态</div><div id="state" style="line-height:1.9"></div>
+<div id="shares" style="line-height:1.9;margin-top:8px"></div>
+<div style="margin-top:10px">已投份数 <input id="invested" type="number" value="0" style="width:80px"> 份
+<button onclick="saveInv()" style="padding:8px 14px;border:0;border-radius:9px;background:#0b6e4f;color:#fff">保存</button></div>
 <div style="margin-top:10px">本轮可用资金 <input id="capital" type="number" value="600000"> 元
 <button onclick="saveCap()" style="padding:8px 14px;border:0;border-radius:9px;background:#0b6e4f;color:#fff">保存</button></div></div>
+<div class="card"><div class="sub">回测参考</div>
+<p style="line-height:1.9">按本规则2019年1月起执行，60万元至2026-12-30约<b>241.38万元</b>（+302.3%，年化约19.0%，最大回撤约-23.7%），完成两轮轮动，当前持有红利阶段口径；2026年内单独起步因未触发连续5日&lt;0.4而全程现金、收益0。</p>
+<p class="small">ETF价格代理口径，未计交易费用与分红再投资，与场外基金复权净值口径有差异；历史回测不代表未来表现。</p></div>
 <div class="card"><div class="sub">近10年比值走势</div><canvas id="chart" width="680" height="180"></canvas></div>
 <div class="card"><div class="sub">近8个交易日明细</div><table id="tbl"></table></div>
 <div class="card"><div class="sub">策略规则（动作在第5个满足条件的交易日收盘执行）</div>
@@ -38,7 +44,7 @@ input{width:130px;padding:7px;border:1px solid #cfe3d8;border-radius:9px;font-si
 <p class="small">不计交易费用与滑点，按当日基金净值（复权口径）成交；信号红利比由指数计算（创业板指399006÷中证红利000922），下单标的为对应场外基金、分红再投入；定投资金用尽后仅持有不再买入；历史回测不代表未来表现。数据来源：中证指数官网、新浪财经。个人研究记录，不构成投资建议。</p></div>
 </div>
 <script>
-let capital=+(localStorage.getItem('capital')||600000);
+let capital=+(localStorage.getItem('capital')||600000);let invested=+(localStorage.getItem('invested')||0);document.getElementById('invested').value=invested;function saveInv(){invested=+document.getElementById('invested').value||0;localStorage.setItem('invested',invested);render(window._rows)}
 document.getElementById('capital').value=capital;
 function saveCap(){capital=+document.getElementById('capital').value||600000;localStorage.setItem('capital',capital);render(window._rows)}
 function streak(rows,cond){let n=0;for(let i=rows.length-1;i>=0;i--){if(cond(rows[i].ratio))n++;else break}return n}
@@ -68,6 +74,11 @@ function render(rows){
  document.getElementById('todayText').textContent=text;
  document.getElementById('state').innerHTML=
   `红利比 &lt; 0.4：连续 <b>${sLow}</b> 日<br>红利比 &gt; 0.6：连续 <b>${s60}</b> 日<br>红利比 &gt; 0.7：连续 <b>${s70}</b> 日<br>单份金额：${capital.toLocaleString()} ÷ 500 = <b>${unit.toLocaleString()} 元/日</b>`;
+ const remCash=Math.max(0,capital-invested*unit);
+ document.getElementById('shares').innerHTML=`已投 <b>${invested}</b> 份 / 剩余 <b>${Math.max(0,500-invested)}</b> 份<br>已投金额 <b>${(invested*unit).toLocaleString()} 元</b> · 剩余现金 <b>${remCash.toLocaleString()} 元</b>`;
+ const allLo=Math.min(...rows.map(r=>r.ratio)),allHi=Math.max(...rows.map(r=>r.ratio));
+ const loD=rows.find(r=>r.ratio===allLo).date,hiD=rows.find(r=>r.ratio===allHi).date;
+ document.getElementById('pills').innerHTML+=`<span class="pill">历史低 ${allLo.toFixed(3)}（${loD}）</span><span class="pill">历史高 ${allHi.toFixed(3)}（${hiD}）</span>`;
  document.getElementById('tbl').innerHTML='<tr><th>日期</th><th>创业板指</th><th>中证红利</th><th>红利比</th><th>日变动</th></tr>'+
   rows.slice(-8).reverse().map(r=>`<tr><td>${r.date}</td><td>${r.chinext}</td><td>${r.dividend}</td><td>${r.ratio.toFixed(4)}</td><td>${r.change_pct}%</td></tr>`).join('');
  const c=document.getElementById('chart'),x=c.getContext('2d');x.clearRect(0,0,680,180);
