@@ -1,20 +1,20 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>创业板红利比投资平台</title>
-<meta name="theme-color" content="#0b6e4f">
+<meta name="theme-color" content="#c0392b">
 <link rel="manifest" href="manifest.json">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#eaf7f0,#f7fbf8);color:#17352a}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#fdf0ee,#fff8f7);color:#4d1a14}
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:26px;margin:6px 0 2px}.sub{color:#5b7a6c;font-size:14px}
-.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(11,110,79,.08)}
-.big{font-size:64px;font-weight:800;color:#0b6e4f;line-height:1.1}
-.pill{display:inline-block;background:#e6f4ec;border-radius:999px;padding:5px 12px;margin:4px 4px 0 0;font-size:13px}
-.today{background:#0b6e4f;color:#fff}.today .amt{font-size:42px;font-weight:800}
+h1{font-size:26px;margin:6px 0 2px}.sub{color:#a06a60;font-size:14px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(192,57,43,.10)}
+.big{font-size:64px;font-weight:800;color:#c0392b;line-height:1.1}
+.pill{display:inline-block;background:#fbe7e3;border-radius:999px;padding:5px 12px;margin:4px 4px 0 0;font-size:13px}
+.today{background:#c0392b;color:#fff}.today .amt{font-size:42px;font-weight:800}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.num{font-size:24px;font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-bottom:1px solid #eef3f0;text-align:right}td:first-child,th:first-child{text-align:left}
-input{width:130px;padding:7px;border:1px solid #cfe3d8;border-radius:9px;font-size:16px}
-.small{color:#6b8578;font-size:12px;line-height:1.7}canvas{width:100%;height:180px}
+input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-size:16px}
+.small{color:#a87a70;font-size:12px;line-height:1.7}canvas{width:100%;height:180px}
 .up{color:#d64541}.down{color:#15936b}
 </style></head><body><div class="wrap">
 <h1>创业板红利比投资平台</h1><div class="sub">创业板指 ÷ 中证红利 · 连续5日规则 · <span id="date"></span> 收盘更新</div>
@@ -28,9 +28,9 @@ input{width:130px;padding:7px;border:1px solid #cfe3d8;border-radius:9px;font-si
 <div class="card"><div class="sub">策略状态</div><div id="state" style="line-height:1.9"></div>
 <div id="shares" style="line-height:1.9;margin-top:8px"></div>
 <div style="margin-top:10px">已投份数 <input id="invested" type="number" value="0" style="width:80px"> 份
-<button onclick="saveInv()" style="padding:8px 14px;border:0;border-radius:9px;background:#0b6e4f;color:#fff">保存</button></div>
+<button onclick="saveInv()" style="padding:8px 14px;border:0;border-radius:9px;background:#c0392b;color:#fff">保存</button></div>
 <div style="margin-top:10px">本轮可用资金 <input id="capital" type="number" value="600000"> 元
-<button onclick="saveCap()" style="padding:8px 14px;border:0;border-radius:9px;background:#0b6e4f;color:#fff">保存</button></div></div>
+<button onclick="saveCap()" style="padding:8px 14px;border:0;border-radius:9px;background:#c0392b;color:#fff">保存</button></div></div>
 <div class="card"><div class="sub">回测参考</div>
 <p style="line-height:1.9">按本规则2019年1月起执行，60万元至2026-12-30约<b>241.38万元</b>（+302.3%，年化约19.0%，最大回撤约-23.7%），完成两轮轮动，当前持有红利阶段口径；2026年内单独起步因未触发连续5日&lt;0.4而全程现金、收益0。</p>
 <p class="small">ETF价格代理口径，未计交易费用与分红再投资，与场外基金复权净值口径有差异；历史回测不代表未来表现。</p></div>
@@ -83,7 +83,7 @@ function render(rows){
   rows.slice(-8).reverse().map(r=>`<tr><td>${r.date}</td><td>${r.chinext}</td><td>${r.dividend}</td><td>${r.ratio.toFixed(4)}</td><td>${r.change_pct}%</td></tr>`).join('');
  const c=document.getElementById('chart'),x=c.getContext('2d');x.clearRect(0,0,680,180);
  const data=rows.slice(-2427),mn=Math.min(...data.map(r=>r.ratio)),mx=Math.max(...data.map(r=>r.ratio));
- x.strokeStyle='#0b6e4f';x.lineWidth=1.6;x.beginPath();
+ x.strokeStyle='#c0392b';x.lineWidth=1.6;x.beginPath();
  data.forEach((r,i)=>{const px=i/(data.length-1)*660+10,py=165-(r.ratio-mn)/(mx-mn)*150;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
 }
 fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{window._rows=d.rows;render(d.rows)});
