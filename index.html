@@ -18,6 +18,10 @@ input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-si
 .up{color:#d64541}.down{color:#15936b}
 </style></head><body><div class="wrap">
 <h1>创业板红利比投资平台</h1><div class="sub">创业板指 ÷ 中证红利 · 连续5日规则 · <span id="date"></span> 收盘更新</div>
+<div class="card"><div class="sub">每日14:50操作提醒</div>
+<div style="line-height:1.9">开启后，交易日14:50以消息通知告诉你今日操作（需保持页面打开或已添加到主屏幕）。</div>
+<button id="notifyBtn" onclick="enableNotify()" style="padding:9px 16px;border:0;border-radius:9px;background:#c0392b;color:#fff;margin-top:8px">开启14:50提醒</button>
+<span id="notifyState" class="small"></span></div>
 <div class="card today"><div>今日投资提示</div><div class="amt" id="todayAmt">—</div><div id="todayText"></div></div>
 <div class="card"><div class="sub">最新创业板红利比</div><div class="big"><span id="ratio">—</span><span style="font-size:20px"> 倍</span></div>
 <div id="pills"></div></div>
@@ -87,5 +91,26 @@ function render(rows){
  data.forEach((r,i)=>{const px=i/(data.length-1)*660+10,py=165-(r.ratio-mn)/(mx-mn)*150;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
 }
 fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{window._rows=d.rows;render(d.rows)});
+function enableNotify(){
+ if(!('Notification' in window)){document.getElementById('notifyState').textContent='此浏览器不支持通知';return}
+ Notification.requestPermission().then(p=>{
+  document.getElementById('notifyState').textContent=p==='granted'?'已开启，交易日14:50提醒':'未授权，请在浏览器设置中允许通知';
+  if(p==='granted')new Notification('创业板红利比平台',{body:'14:50操作提醒已开启'});
+ });
+}
+if('Notification' in window&&Notification.permission==='granted')document.getElementById('notifyState').textContent='已开启，交易日14:50提醒';
+setInterval(()=>{
+ const now=new Date(),day=now.getDay();
+ if(day===0||day===6)return;
+ if(now.getHours()===14&&now.getMinutes()===50){
+  const key='notified-'+now.toDateString();
+  if(localStorage.getItem(key))return; localStorage.setItem(key,'1');
+  const amt=document.getElementById('todayAmt').textContent;
+  const txt=document.getElementById('todayText').textContent;
+  if('Notification' in window&&Notification.permission==='granted')
+   new Notification('今日操作提示：'+amt,{body:txt});
+  alert('今日操作提示：'+amt+'\n'+txt);
+ }
+},20000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
