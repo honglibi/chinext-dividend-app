@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>创业板红利比投资平台</title>
+<meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#eaf7f0,#f7fbf8);color:#17352a}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:6px 0 2px}.sub{color:#5b7a6c;font-size:14px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(11,110,79,.08)}
+.big{font-size:64px;font-weight:800;color:#0b6e4f;line-height:1.1}
+.pill{display:inline-block;background:#e6f4ec;border-radius:999px;padding:5px 12px;margin:4px 4px 0 0;font-size:13px}
+.today{background:#0b6e4f;color:#fff}.today .amt{font-size:42px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.num{font-size:24px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-bottom:1px solid #eef3f0;text-align:right}td:first-child,th:first-child{text-align:left}
+input{width:130px;padding:7px;border:1px solid #cfe3d8;border-radius:9px;font-size:16px}
+.small{color:#6b8578;font-size:12px;line-height:1.7}canvas{width:100%;height:180px}
+.up{color:#d64541}.down{color:#15936b}
+</style></head><body><div class="wrap">
+<h1>创业板红利比投资平台</h1><div class="sub">创业板指 ÷ 中证红利 · 连续5日规则 · <span id="date"></span> 收盘更新</div>
+<div class="card today"><div>今日投资提示</div><div class="amt" id="todayAmt">—</div><div id="todayText"></div></div>
+<div class="card"><div class="sub">最新创业板红利比</div><div class="big"><span id="ratio">—</span><span style="font-size:20px"> 倍</span></div>
+<div id="pills"></div></div>
+<div class="grid">
+<div class="card"><div class="sub">创业板指 399006</div><div class="num" id="cy"></div><div id="cyChg"></div></div>
+<div class="card"><div class="sub">中证红利 000922</div><div class="num" id="div"></div><div id="divChg"></div></div>
+</div>
+<div class="card"><div class="sub">策略状态</div><div id="state" style="line-height:1.9"></div>
+<div style="margin-top:10px">本轮可用资金 <input id="capital" type="number" value="600000"> 元
+<button onclick="saveCap()" style="padding:8px 14px;border:0;border-radius:9px;background:#0b6e4f;color:#fff">保存</button></div></div>
+<div class="card"><div class="sub">近10年比值走势</div><canvas id="chart" width="680" height="180"></canvas></div>
+<div class="card"><div class="sub">近8个交易日明细</div><table id="tbl"></table></div>
+<div class="card"><div class="sub">策略规则（动作在第5个满足条件的交易日收盘执行）</div>
+<p style="line-height:1.9">① 连续5个交易日红利比 &lt; 0.4 → 开始定投创业板基金（每日买入一份，单份 = 本轮可用资金 ÷ 500）；<br>
+② 连续5个交易日 &gt; 0.6 → 停止定投、持仓等待；<br>
+③ 连续5个交易日 &gt; 0.7 → 卖出一半创业板基金；随后连续5日回落至 0.7 以下 → 清仓剩余一半；<br>
+④ 清仓资金（含剩余现金）全仓买入红利基金，持有至红利比再次连续5日 &lt; 0.4，卖出红利、开启新一轮定投。</p>
+<p class="small">不计交易费用与滑点，按当日基金净值（复权口径）成交；信号红利比由指数计算（创业板指399006÷中证红利000922），下单标的为对应场外基金、分红再投入；定投资金用尽后仅持有不再买入；历史回测不代表未来表现。数据来源：中证指数官网、新浪财经。个人研究记录，不构成投资建议。</p></div>
+</div>
+<script>
+let capital=+(localStorage.getItem('capital')||600000);
+document.getElementById('capital').value=capital;
+function saveCap(){capital=+document.getElementById('capital').value||600000;localStorage.setItem('capital',capital);render(window._rows)}
+function streak(rows,cond){let n=0;for(let i=rows.length-1;i>=0;i--){if(cond(rows[i].ratio))n++;else break}return n}
+function render(rows){
+ const last=rows[rows.length-1],prev=rows[rows.length-2];
+ document.getElementById('date').textContent=last.date;
+ document.getElementById('ratio').textContent=last.ratio.toFixed(4);
+ const win=rows.slice(-2427),rank=win.filter(r=>r.ratio<=last.ratio).length;
+ const r20=rows[rows.length-21],chg20=(last.ratio/r20.ratio-1)*100;
+ const r250=rows.slice(-250),lo=Math.min(...r250.map(r=>r.ratio)),hi=Math.max(...r250.map(r=>r.ratio));
+ document.getElementById('pills').innerHTML=
+  `<span class="pill">较上日 ${last.change_pct}%</span><span class="pill">近10年分位 ${(rank/win.length*100).toFixed(1)}%（${rank}/${win.length}日）</span>`+
+  `<span class="pill">近20日 ${chg20.toFixed(2)}%</span><span class="pill">近250日 ${lo.toFixed(3)} ~ ${hi.toFixed(3)}</span>`;
+ const cyChg=(last.chinext/prev.chinext-1)*100,divChg=(last.dividend/prev.dividend-1)*100;
+ document.getElementById('cy').textContent=last.chinext.toLocaleString();
+ document.getElementById('div').textContent=last.dividend.toLocaleString();
+ const fmt=v=>`<span class="${v>=0?'up':'down'}">${v>=0?'+':''}${v.toFixed(2)}%</span>`;
+ document.getElementById('cyChg').innerHTML=fmt(cyChg);document.getElementById('divChg').innerHTML=fmt(divChg);
+ const sLow=streak(rows,r=>r<0.4),s60=streak(rows,r=>r>0.6),s70=streak(rows,r=>r>0.7);
+ const unit=Math.round(capital/500);
+ let amt=0,text='';
+ if(sLow>=5){amt=unit;text=`已连续${sLow}日 < 0.4，定投中：今日买入创业板基金 ${unit.toLocaleString()} 元`}
+ else if(s70>=5){text='已连续5日 > 0.7：卖出一半创业板基金'}
+ else if(s60>=5){text='已连续5日 > 0.6：停止定投、持仓等待，今日投资 0 元'}
+ else{text=`等待信号：<0.4 已连续${sLow}日，还差${5-sLow}日触发；触发后每日买入 ${unit.toLocaleString()} 元`}
+ document.getElementById('todayAmt').textContent=amt.toLocaleString()+' 元';
+ document.getElementById('todayText').textContent=text;
+ document.getElementById('state').innerHTML=
+  `红利比 &lt; 0.4：连续 <b>${sLow}</b> 日<br>红利比 &gt; 0.6：连续 <b>${s60}</b> 日<br>红利比 &gt; 0.7：连续 <b>${s70}</b> 日<br>单份金额：${capital.toLocaleString()} ÷ 500 = <b>${unit.toLocaleString()} 元/日</b>`;
+ document.getElementById('tbl').innerHTML='<tr><th>日期</th><th>创业板指</th><th>中证红利</th><th>红利比</th><th>日变动</th></tr>'+
+  rows.slice(-8).reverse().map(r=>`<tr><td>${r.date}</td><td>${r.chinext}</td><td>${r.dividend}</td><td>${r.ratio.toFixed(4)}</td><td>${r.change_pct}%</td></tr>`).join('');
+ const c=document.getElementById('chart'),x=c.getContext('2d');x.clearRect(0,0,680,180);
+ const data=rows.slice(-2427),mn=Math.min(...data.map(r=>r.ratio)),mx=Math.max(...data.map(r=>r.ratio));
+ x.strokeStyle='#0b6e4f';x.lineWidth=1.6;x.beginPath();
+ data.forEach((r,i)=>{const px=i/(data.length-1)*660+10,py=165-(r.ratio-mn)/(mx-mn)*150;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+}
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{window._rows=d.rows;render(d.rows)});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
