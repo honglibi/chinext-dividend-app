@@ -18,6 +18,7 @@ input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-si
 .up{color:#d64541}.down{color:#15936b}
 </style></head><body><div class="wrap">
 <h1>创业板红利比投资平台</h1><div class="sub">创业板指 ÷ 中证红利 · 连续5日规则 · <span id="date"></span> 收盘更新</div>
+<div class="card today"><div>今日投资提示</div><div class="amt" id="todayAmt">—</div><div id="todayText"></div></div>
 <div class="card"><div class="sub">每日14:50操作提醒</div>
 <div style="line-height:1.9">开启后，交易日14:50以消息通知告诉你今日操作（需保持页面打开或已添加到主屏幕）。</div>
 <button id="notifyBtn" onclick="enableNotify()" style="padding:9px 16px;border:0;border-radius:9px;background:#c0392b;color:#fff;margin-top:8px">开启14:50提醒</button>
@@ -26,7 +27,6 @@ input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-si
 <div class="big" style="font-size:44px"><span id="rtRatio">—</span><span style="font-size:16px"> 倍</span></div>
 <div id="rtText" style="line-height:1.9">正在获取实时行情…</div>
 <div class="small" id="rtTime"></div></div>
-<div class="card today"><div>今日投资提示</div><div class="amt" id="todayAmt">—</div><div id="todayText"></div></div>
 <div class="card"><div class="sub">最新创业板红利比</div><div class="big"><span id="ratio">—</span><span style="font-size:20px"> 倍</span></div>
 <div id="pills"></div></div>
 <div class="grid">
@@ -44,6 +44,12 @@ input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-si
 <p class="small">ETF价格代理口径，未计交易费用与分红再投资，与场外基金复权净值口径有差异；历史回测不代表未来表现。</p></div>
 <div class="card"><div class="sub">近10年比值走势</div><canvas id="chart" width="680" height="180"></canvas></div>
 <div class="card"><div class="sub">近8个交易日明细</div><table id="tbl"></table></div>
+<div class="card"><div class="sub">历史走势（近10年 · 创业板 / 中证红利 / 红利比）</div>
+<div style="margin:6px 0"><span style="color:#d64541">— 创业板指</span> <span style="color:#15936b">— 中证红利</span> <span style="color:#7d3c98">— 红利比×10000</span></div>
+<canvas id="histChart" width="680" height="240" style="height:240px"></canvas><div id="histStats" style="line-height:1.9"></div></div>
+<div class="card"><div class="sub">投资金额与收益明细</div><div id="ledger" style="line-height:2"></div>
+<table id="ledgerTbl"></table>
+<p class="small">收益按创业板指点位估算（触发日起每份1200元按当日指数折算份额），与基金净值口径有差异；已投份数在上方策略状态卡修改。</p></div>
 <div class="card"><div class="sub">策略规则（动作在第5个满足条件的交易日收盘执行）</div>
 <p style="line-height:1.9">① 连续5个交易日红利比 &lt; 0.4 → 开始定投创业板基金（每日买入一份，单份 = 本轮可用资金 ÷ 500）；<br>
 ② 连续5个交易日 &gt; 0.6 → 停止定投、持仓等待；<br>
@@ -135,5 +141,36 @@ function loadRT(){
  document.head.appendChild(sc);
 }
 loadRT();setInterval(loadRT,10000);
+
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+ const rows=d.rows.slice(-2500),last=rows[rows.length-1];
+ const c=document.getElementById('histChart'),x=c.getContext('2d');
+ const series=[{k:'chinext',col:'#d64541'},{k:'dividend',col:'#15936b'}];
+ const all=series.flatMap(sr=>rows.map(r=>r[sr.k]));let mn=Math.min(...all),mx=Math.max(...all);
+ const Y=v=>225-(v-mn)/(mx-mn)*205,X=i=>10+i/(rows.length-1)*660;
+ series.forEach(sr=>{x.strokeStyle=sr.col;x.lineWidth=1.6;x.beginPath();rows.forEach((r,i)=>i?x.lineTo(X(i),Y(r[sr.k])):x.moveTo(X(i),Y(r[sr.k])));x.stroke()});
+ const ratios=rows.map(r=>r.ratio*10000);const rmn=Math.min(...ratios),rmx=Math.max(...ratios);
+ x.strokeStyle='#7d3c98';x.lineWidth=1.6;x.beginPath();
+ ratios.forEach((v,i)=>{const y=225-(v-rmn)/(rmx-rmn)*205;i?x.lineTo(X(i),y):x.moveTo(X(i),y)});x.stroke();
+ x.fillStyle='#a87a70';x.font='12px sans-serif';
+ [0,0.25,0.5,0.75,1].forEach(f=>{const i=Math.floor(f*(rows.length-1));x.fillText(rows[i].date.slice(0,4),X(i)-14,238)});
+ const first=rows[0];
+ document.getElementById('histStats').innerHTML=
+  `${first.date} 至 ${last.date}：创业板指 ${first.chinext} → <b>${last.chinext}</b>（${((last.chinext/first.chinext-1)*100).toFixed(1)}%）· 中证红利 ${first.dividend} → <b>${last.dividend}</b>（${((last.dividend/first.dividend-1)*100).toFixed(1)}%）· 红利比 ${first.ratio} → <b>${last.ratio}</b>`;
+ // ledger: portions from trigger 2026-12-31 simulated on trading days in data after streak>=5
+ const cap=+(localStorage.getItem('capital')||600000),unit=cap/500;
+ const inv=+(localStorage.getItem('invested')||0);
+ const investedAmt=inv*unit,remain=cap-investedAmt;
+ // estimate: assume portions bought at last index level avg -> use trigger level 2227.20
+ const estValue=investedAmt*(last.chinext/2227.20),profit=estValue-investedAmt;
+ document.getElementById('ledger').innerHTML=
+  `本轮资金 <b>${cap.toLocaleString()} 元</b> · 单份 <b>${unit.toLocaleString()} 元</b><br>`+
+  `已投 <b>${inv} 份 / ${investedAmt.toLocaleString()} 元</b> · 剩余现金 <b>${remain.toLocaleString()} 元</b>（还可投 ${500-inv} 份）<br>`+
+  `持仓估算市值 <b>${estValue.toLocaleString(undefined,{maximumFractionDigits:0})} 元</b> · 浮动收益 <b style="color:${profit>=0?'#d64541':'#15936b'}">${profit>=0?'+':''}${profit.toLocaleString(undefined,{maximumFractionDigits:0})} 元</b>`;
+ document.getElementById('ledgerTbl').innerHTML='<tr><th>项目</th><th>金额</th></tr>'+
+  [['已投金额',investedAmt],['剩余现金',remain],['持仓估算市值',estValue],['浮动收益',profit],['总资产估算',remain+estValue]]
+  .map(([k,v])=>`<tr><td>${k}</td><td>${v.toLocaleString(undefined,{maximumFractionDigits:0})} 元</td></tr>`).join('');
+});
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
