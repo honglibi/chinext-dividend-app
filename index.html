@@ -21,7 +21,7 @@ input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-si
 <div class="card today"><div>今日投资提示</div><div class="amt" id="todayAmt">—</div><div id="todayText"></div></div>
 <div class="card"><div class="sub">投资金额与收益明细</div><div id="ledger" style="line-height:2"></div>
 <table id="ledgerTbl"></table>
-<p class="small">收益按创业板指点位估算（触发日起每份1200元按当日指数折算份额），与基金净值口径有差异；已投份数在上方策略状态卡修改。</p></div>
+<p class="small">按001593每日收盘净值计算：每份1200元÷当日单位净值=份额，市值=总份额×最新净值。已投份数在上方策略状态卡修改。</p></div>
 <div class="card"><div class="sub">每日14:50操作提醒</div>
 <div style="line-height:1.9">开启后，交易日14:50以消息通知告诉你今日操作（需保持页面打开或已添加到主屏幕）。</div>
 <button id="notifyBtn" onclick="enableNotify()" style="padding:9px 16px;border:0;border-radius:9px;background:#c0392b;color:#fff;margin-top:8px">开启14:50提醒</button>
@@ -161,15 +161,24 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  const cap=+(localStorage.getItem('capital')||600000),unit=cap/500;
  const inv=+(localStorage.getItem('invested')||0);
  const investedAmt=inv*unit,remain=cap-investedAmt;
- // estimate: assume portions bought at last index level avg -> use trigger level 2227.20
- const estValue=investedAmt*(last.chinext/2227.20),profit=estValue-investedAmt;
- document.getElementById('ledger').innerHTML=
-  `本轮资金 <b>${cap.toLocaleString()} 元</b> · 单份 <b>${unit.toLocaleString()} 元</b><br>`+
-  `已投 <b>${inv} 份 / ${investedAmt.toLocaleString()} 元</b> · 剩余现金 <b>${remain.toLocaleString()} 元</b>（还可投 ${500-inv} 份）<br>`+
-  `持仓估算市值 <b>${estValue.toLocaleString(undefined,{maximumFractionDigits:0})} 元</b> · 浮动收益 <b style="color:${profit>=0?'#d64541':'#15936b'}">${profit>=0?'+':''}${profit.toLocaleString(undefined,{maximumFractionDigits:0})} 元</b>`;
- document.getElementById('ledgerTbl').innerHTML='<tr><th>项目</th><th>金额</th></tr>'+
-  [['已投金额',investedAmt],['剩余现金',remain],['持仓估算市值',estValue],['浮动收益',profit],['总资产估算',remain+estValue]]
-  .map(([k,v])=>`<tr><td>${k}</td><td>${v.toLocaleString(undefined,{maximumFractionDigits:0})} 元</td></tr>`).join('');
+ const sc=document.createElement('script');sc.src='https://fund.eastmoney.com/pingzhongdata/001593.js?v='+Date.now();
+ sc.onload=()=>{
+  const navs=window.Data_netWorthTrend||[];
+  const fmtNav=n=>{const d=new Date(n.x);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const from=navs.filter(n=>fmtNav(n)>='2026-12-31');
+  const buys=from.slice(0,inv);
+  let shares=0;const rowsHtml=buys.map((n,i)=>{const sh=unit/n.y;shares+=sh;
+   return `<tr><td>第${i+1}份 ${fmtNav(n)}</td><td>净值 ${n.y}</td><td>${sh.toFixed(2)} 份</td></tr>`}).join('');
+  const latest=navs[navs.length-1],estValue=shares*(latest?latest.y:0),profit=estValue-investedAmt;
+  document.getElementById('ledger').innerHTML=
+   `本轮资金 <b>${cap.toLocaleString()} 元</b> · 单份 <b>${unit.toLocaleString()} 元</b>（001593）<br>`+
+   `已投 <b>${inv} 份 / ${investedAmt.toLocaleString()} 元</b> · 累计份额 <b>${shares.toFixed(2)} 份</b> · 剩余现金 <b>${remain.toLocaleString()} 元</b><br>`+
+   `最新净值 <b>${latest?latest.y:'—'}</b>（${latest?fmtNav(latest):''}）· 持仓市值 <b>${estValue.toLocaleString(undefined,{maximumFractionDigits:2})} 元</b> · 收益 <b style="color:${profit>=0?'#d64541':'#15936b'}">${profit>=0?'+':''}${profit.toLocaleString(undefined,{maximumFractionDigits:2})} 元</b>`;
+  document.getElementById('ledgerTbl').innerHTML='<tr><th>定投明细</th><th>收盘净值</th><th>份额</th></tr>'+rowsHtml+
+   `<tr><td><b>合计</b></td><td></td><td><b>${shares.toFixed(2)} 份</b></td></tr>`;
+  sc.remove();
+ };
+ document.head.appendChild(sc);
 });
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
