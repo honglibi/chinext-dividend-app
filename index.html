@@ -17,7 +17,7 @@ input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-si
 .small{color:#a87a70;font-size:12px;line-height:1.7}canvas{width:100%;height:180px}
 .up{color:#d64541}.down{color:#15936b}
 </style></head><body><div class="wrap">
-<h1>创业板红利比投资平台</h1><div class="sub">创业板指 ÷ 中证红利 · 连续5日规则 · <span id="date"></span> 收盘更新</div>
+<h1>创业板红利比投资平台</h1><div class="sub">创业板指 ÷ 中证红利 · 连续5日规则 · 投资标的：001593 / 009052 · <span id="date"></span> 收盘更新</div>
 <div class="card today"><div>今日投资提示</div><div class="amt" id="todayAmt">—</div><div id="todayText"></div></div>
 <div class="card"><div class="sub">投资金额与收益明细</div><div id="ledger" style="line-height:2"></div>
 <table id="ledgerTbl"></table>
@@ -51,11 +51,11 @@ input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-si
 <div style="margin:6px 0"><span style="color:#d64541">— 创业板指</span> <span style="color:#15936b">— 中证红利</span> <span style="color:#7d3c98">— 红利比×10000</span></div>
 <canvas id="histChart" width="680" height="240" style="height:240px"></canvas><div id="histStats" style="line-height:1.9"></div></div>
 <div class="card"><div class="sub">策略规则（动作在第5个满足条件的交易日收盘执行）</div>
-<p style="line-height:1.9">① 连续5个交易日红利比 &lt; 0.4 → 开始定投创业板基金（每日买入一份，单份 = 本轮可用资金 ÷ 500）；<br>
+<p style="line-height:1.9">① 连续5个交易日红利比 &lt; 0.4 → 开始定投天弘创业板ETF联接C（001593）（每日买入一份，单份 = 本轮可用资金 ÷ 500）；<br>
 ② 连续5个交易日 &gt; 0.6 → 停止定投、持仓等待；<br>
-③ 连续5个交易日 &gt; 0.7 → 卖出一半创业板基金；随后连续5日回落至 0.7 以下 → 清仓剩余一半；<br>
-④ 清仓资金（含剩余现金）全仓买入红利基金，持有至红利比再次连续5日 &lt; 0.4，卖出红利、开启新一轮定投。</p>
-<p class="small">不计交易费用与滑点，按当日基金净值（复权口径）成交；信号红利比由指数计算（创业板指399006÷中证红利000922），下单标的为对应场外基金、分红再投入；定投资金用尽后仅持有不再买入；历史回测不代表未来表现。数据来源：中证指数官网、新浪财经。个人研究记录，不构成投资建议。</p></div>
+③ 连续5个交易日 &gt; 0.7 → 卖出一半天弘创业板ETF联接C（001593）；随后连续5日回落至 0.7 以下 → 清仓剩余一半；<br>
+④ 清仓资金（含剩余现金）全仓买入易方达中证红利ETF联接C（009052），持有至红利比再次连续5日 &lt; 0.4，卖出红利、开启新一轮定投。</p>
+<p class="small">不计交易费用与滑点，按当日基金净值（复权口径）成交；信号红利比由指数计算（创业板指399006÷中证红利000922），下单标的统一为天弘创业板ETF联接C（001593）与易方达中证红利ETF联接C（009052）、分红再投入；定投资金用尽后仅持有不再买入；历史回测不代表未来表现。数据来源：中证指数官网、新浪财经。个人研究记录，不构成投资建议。</p></div>
 </div>
 <script>
 let capital=+(localStorage.getItem('capital')||600000);let invested=+(localStorage.getItem('invested')||0);document.getElementById('invested').value=invested;function saveInv(){invested=+document.getElementById('invested').value||0;localStorage.setItem('invested',invested);render(window._rows)}
@@ -80,8 +80,8 @@ function render(rows){
  const sLow=streak(rows,r=>r<0.4),s60=streak(rows,r=>r>0.6),s70=streak(rows,r=>r>0.7);
  const unit=Math.round(capital/500);
  let amt=0,text='';
- if(sLow>=5){amt=unit;text=`已连续${sLow}日 < 0.4，定投中：今日买入创业板基金 ${unit.toLocaleString()} 元`}
- else if(s70>=5){text='已连续5日 > 0.7：卖出一半创业板基金'}
+ if(sLow>=5){amt=unit;text=`已连续${sLow}日 < 0.4，定投中：今日买入天弘创业板ETF联接C（001593） ${unit.toLocaleString()} 元`}
+ else if(s70>=5){text='已连续5日 > 0.7：卖出一半天弘创业板ETF联接C（001593）'}
  else if(s60>=5){text='已连续5日 > 0.6：停止定投、持仓等待，今日投资 0 元'}
  else{text=`等待信号：<0.4 已连续${sLow}日，还差${5-sLow}日触发；触发后每日买入 ${unit.toLocaleString()} 元`}
  document.getElementById('todayAmt').textContent=amt.toLocaleString()+' 元';
