@@ -167,8 +167,10 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
   const fmtNav=n=>{const d=new Date(n.x);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const from=navs.filter(n=>fmtNav(n)>='2026-12-31');
   const buys=from.slice(0,inv);
+  const latestNav=navs[navs.length-1];
+  while(buys.length<inv)buys.push({x:latestNav.x,y:latestNav.y,pending:true});
   let shares=0;const rowsHtml=buys.map((n,i)=>{const sh=unit/n.y;shares+=sh;
-   return `<tr><td>第${i+1}份 ${fmtNav(n)}</td><td>净值 ${n.y}</td><td>${sh.toFixed(2)} 份</td></tr>`}).join('');
+   return `<tr><td>第${i+1}份 ${n.pending?'净值待公布':fmtNav(n)}</td><td>净值 ${n.y}${n.pending?'（估算）':''}</td><td>${sh.toFixed(2)} 份</td></tr>`}).join('');
   const latest=navs[navs.length-1],estValue=shares*(latest?latest.y:0),profit=estValue-investedAmt;
   document.getElementById('ledger').innerHTML=
    `本轮资金 <b>${cap.toLocaleString()} 元</b> · 单份 <b>${unit.toLocaleString()} 元</b>（001593）<br>`+
