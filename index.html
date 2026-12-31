@@ -19,6 +19,9 @@ input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-si
 </style></head><body><div class="wrap">
 <h1>创业板红利比投资平台</h1><div class="sub">创业板指 ÷ 中证红利 · 连续5日规则 · <span id="date"></span> 收盘更新</div>
 <div class="card today"><div>今日投资提示</div><div class="amt" id="todayAmt">—</div><div id="todayText"></div></div>
+<div class="card"><div class="sub">投资金额与收益明细</div><div id="ledger" style="line-height:2"></div>
+<table id="ledgerTbl"></table>
+<p class="small">收益按创业板指点位估算（触发日起每份1200元按当日指数折算份额），与基金净值口径有差异；已投份数在上方策略状态卡修改。</p></div>
 <div class="card"><div class="sub">每日14:50操作提醒</div>
 <div style="line-height:1.9">开启后，交易日14:50以消息通知告诉你今日操作（需保持页面打开或已添加到主屏幕）。</div>
 <button id="notifyBtn" onclick="enableNotify()" style="padding:9px 16px;border:0;border-radius:9px;background:#c0392b;color:#fff;margin-top:8px">开启14:50提醒</button>
@@ -47,9 +50,6 @@ input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-si
 <div class="card"><div class="sub">历史走势（近10年 · 创业板 / 中证红利 / 红利比）</div>
 <div style="margin:6px 0"><span style="color:#d64541">— 创业板指</span> <span style="color:#15936b">— 中证红利</span> <span style="color:#7d3c98">— 红利比×10000</span></div>
 <canvas id="histChart" width="680" height="240" style="height:240px"></canvas><div id="histStats" style="line-height:1.9"></div></div>
-<div class="card"><div class="sub">投资金额与收益明细</div><div id="ledger" style="line-height:2"></div>
-<table id="ledgerTbl"></table>
-<p class="small">收益按创业板指点位估算（触发日起每份1200元按当日指数折算份额），与基金净值口径有差异；已投份数在上方策略状态卡修改。</p></div>
 <div class="card"><div class="sub">策略规则（动作在第5个满足条件的交易日收盘执行）</div>
 <p style="line-height:1.9">① 连续5个交易日红利比 &lt; 0.4 → 开始定投创业板基金（每日买入一份，单份 = 本轮可用资金 ÷ 500）；<br>
 ② 连续5个交易日 &gt; 0.6 → 停止定投、持仓等待；<br>
