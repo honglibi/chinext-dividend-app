@@ -22,6 +22,10 @@ input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-si
 <div style="line-height:1.9">开启后，交易日14:50以消息通知告诉你今日操作（需保持页面打开或已添加到主屏幕）。</div>
 <button id="notifyBtn" onclick="enableNotify()" style="padding:9px 16px;border:0;border-radius:9px;background:#c0392b;color:#fff;margin-top:8px">开启14:50提醒</button>
 <span id="notifyState" class="small"></span></div>
+<div class="card"><div class="sub">实时监测（盘中每10秒刷新）</div>
+<div class="big" style="font-size:44px"><span id="rtRatio">—</span><span style="font-size:16px"> 倍</span></div>
+<div id="rtText" style="line-height:1.9">正在获取实时行情…</div>
+<div class="small" id="rtTime"></div></div>
 <div class="card today"><div>今日投资提示</div><div class="amt" id="todayAmt">—</div><div id="todayText"></div></div>
 <div class="card"><div class="sub">最新创业板红利比</div><div class="big"><span id="ratio">—</span><span style="font-size:20px"> 倍</span></div>
 <div id="pills"></div></div>
@@ -112,5 +116,24 @@ setInterval(()=>{
   alert('今日操作提示：'+amt+'\n'+txt);
  }
 },20000);
+function loadRT(){
+ const sc=document.createElement('script');
+ sc.src='https://qt.gtimg.cn/q=s_sz399006,s_sh000922&_='+Date.now();
+ sc.onload=()=>{
+  try{
+   const a=window.v_s_sz399006.split('~'),b=window.v_s_sh000922.split('~');
+   const cy=+a[3],dv=+b[3],r=cy/dv;
+   document.getElementById('rtRatio').textContent=r.toFixed(4);
+   document.getElementById('rtText').innerHTML=
+    `创业板指 <b>${cy.toFixed(2)}</b>（${a[5]}%） · 中证红利 <b>${dv.toFixed(2)}</b>（${b[5]}%）<br>`+
+    (r<0.4?'<b style="color:#c0392b">盘中比值 &lt; 0.4</b>，收盘维持则计入连续天数':'盘中比值 ≥ 0.4');
+   document.getElementById('rtTime').textContent='更新时间 '+new Date().toLocaleTimeString('zh-CN')+' · 腾讯行情，收盘后以官方收盘数据为准';
+  }catch(e){}
+  sc.remove();
+ };
+ sc.onerror=()=>sc.remove();
+ document.head.appendChild(sc);
+}
+loadRT();setInterval(loadRT,10000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
