@@ -23,7 +23,7 @@ input{width:130px;padding:7px;border:1px solid #f0cfc9;border-radius:9px;font-si
 <table id="ledgerTbl"></table>
 <p class="small">按001593每日收盘净值计算：每份1200元÷当日单位净值=份额，市值=总份额×最新净值。已投份数在上方策略状态卡修改。</p></div>
 <div class="card"><div class="sub">每日14:50操作提醒</div>
-<div style="line-height:1.9">开启后，交易日14:50全屏弹窗+响铃+震动+消息通知告诉你今日操作，未确认每分钟重复提醒（需保持页面打开或已添加到主屏幕）。</div>
+<div style="line-height:1.9">开启后，交易日14:50全屏弹窗+响铃+闪烁+消息通知告诉你今日操作，未确认每分钟重复提醒（需保持页面打开或已添加到主屏幕）。</div>
 <button id="notifyBtn" onclick="enableNotify()" style="padding:9px 16px;border:0;border-radius:9px;background:#c0392b;color:#fff;margin-top:8px">开启14:50提醒</button>
 <span id="notifyState" class="small"></span> <button onclick="showAlert()" style="padding:9px 16px;border:1px solid #c0392b;border-radius:9px;background:#fff;color:#c0392b;margin-top:8px">测试提醒效果</button></div>
 <div class="card"><div class="sub">实时监测（盘中每10秒刷新）</div>
@@ -196,6 +196,7 @@ function showAlert(){
  const amt=document.getElementById('todayAmt').textContent,txt=document.getElementById('todayText').textContent;
  document.getElementById('alertAmt').textContent=amt;document.getElementById('alertTxt').textContent=txt;
  document.getElementById('alertModal').style.display='block';
+ let flash=0;const fl=setInterval(()=>{document.getElementById('alertModal').style.background=flash++%2?'rgba(160,20,10,.92)':'rgba(230,90,30,.95)';if(flash>20)clearInterval(fl)},400);
  if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
  beep();
  if('Notification' in window&&Notification.permission==='granted')new Notification('⏰ 今日操作提示：'+amt,{body:txt,requireInteraction:true});
